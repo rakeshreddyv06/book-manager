@@ -1,0 +1,106 @@
+import random
+import time
+
+
+# --- 1. THE 5 SORTING ALGORITHMS ---
+
+def bubble_sort(nums):
+    a = nums.copy()
+    n = len(a)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+    return a
+
+
+def selection_sort(nums):
+    a = nums.copy()
+    n = len(a)
+    for i in range(n):
+        smallest = i
+        for j in range(i + 1, n):
+            if a[j] < a[smallest]:
+                smallest = j
+        a[i], a[smallest] = a[smallest], a[i]
+    return a
+
+
+def insertion_sort(nums):
+    a = nums.copy()
+    for i in range(1, len(a)):
+        current = a[i]
+        pos = i - 1
+        while pos >= 0 and a[pos] > current:
+            a[pos + 1] = a[pos]
+            pos -= 1
+        a[pos + 1] = current
+    return a
+
+
+def merge_sort(nums):
+    if len(nums) <= 1:
+        return nums
+
+    mid = len(nums) // 2
+    left = merge_sort(nums[:mid])
+    right = merge_sort(nums[mid:])
+
+    # Merge the two sorted halves
+    result = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+
+
+def quick_sort(nums):
+    if len(nums) <= 1:
+        return nums
+
+    pivot = nums[len(nums) // 2]
+    left = [x for x in nums if x < pivot]
+    middle = [x for x in nums if x == pivot]
+    right = [x for x in nums if x > pivot]
+
+    return quick_sort(left) + middle + quick_sort(right)
+
+
+# --- 2. RUN THE RACE ---
+
+sizes = [100, 500, 1000, 2500, 5000]
+
+algorithms = [
+    ("Bubble Sort", bubble_sort),
+    ("Selection Sort", selection_sort),
+    ("Insertion Sort", insertion_sort),
+    ("Merge Sort", merge_sort),
+    ("Quick Sort", quick_sort),
+]
+
+print(f"{'n':<8} | {'Bubble':<10} | {'Selection':<10} | {'Insertion':<10} | {'Merge':<10} | {'Quick':<10}")
+print("-" * 73)
+
+for n in sizes:
+    data = [random.randint(1, 100000) for _ in range(n)]
+    expected = sorted(data)
+    row = f"{n:<8}"
+
+    for name, sort_func in algorithms:
+        start = time.perf_counter()
+        output = sort_func(data)
+        end = time.perf_counter()
+
+        assert output == expected, f"{name} failed"
+        elapsed_ms = (end - start) * 1000
+        row += f" | {elapsed_ms:<10.2f}"
+
+    print(row)
